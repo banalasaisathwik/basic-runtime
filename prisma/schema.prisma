@@ -1,0 +1,46 @@
+// This is your Prisma schema file.
+// Learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Job {
+  id              String      @id @default(uuid())
+  workerId        String?
+  leaseExpiration DateTime?
+  lastHeartbeat   DateTime?
+  status          String
+  retries         Int         @default(0)
+  payload         Json?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  lastError       String?
+  jobEvents       JobEvent[]  @relation("JobEvents")
+}
+
+model JobEvent {
+  id        String   @id @default(uuid())
+  jobId     String
+  eventType String
+  reason    String?
+  createdAt DateTime @default(now())
+
+  job Job @relation("JobEvents", fields: [jobId], references: [id])
+}
